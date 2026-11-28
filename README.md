@@ -13,6 +13,7 @@ Para usar, abra o `index.html` no navegador. Precisa de internet.
 | **Pokémon** | Status base, defesa contra cada tipo, habilidades, formas e tabela de golpes (tipo, categoria, poder, precisão) com filtros. Se o Pokémon aparece nos torneios brasileiros: faixa "No meta brasileiro" (posição, uso, taxa de vitória, itens com sprite, parceiros), uso de cada habilidade, naturezas mais usadas e % de uso de cada golpe | PokeAPI + Limitless |
 | **Top 10** | Os Pokémon mais usados nos torneios brasileiros recentes, com itens, golpes, habilidades e parceiros mais comuns | Limitless |
 | **Composições** | Duplas que mais aparecem juntas e os times campeões dos torneios | Limitless |
+| **Meus Times** | Criar, editar e excluir times de até 6 Pokémon do Champions, cada um com item e natureza (com sprites e ícones), salvos no `localStorage` | PokeAPI |
 | **Sobre** | Fontes, metodologia e créditos | — |
 
 ## Estrutura
@@ -25,8 +26,9 @@ js/config.js      lista de organizadores brasileiros na Limitless
 js/api.js         requisições à PokeAPI e à Limitless
 js/analise.js     agrega os times dos torneios em estatísticas (uso, vitórias, duplas)
 js/ui.js          peças de interface: criação de elementos, formatação, tipos, retratos
-js/dados.js       estado do site e carregamento dos dados (Pokédex, formas padrão, torneios)
-js/telas/         uma tela por arquivo: pokedex, pokemon, top, composicoes, sobre
+js/dados.js       estado do site e carregamento dos dados (Pokédex, formas padrão, torneios, catálogo de Meus Times)
+js/storage.js     CRUD dos times de "Meus Times" no localStorage e validação contra a PokeAPI
+js/telas/         uma tela por arquivo: pokedex, pokemon, top, composicoes, meustimes, sobre
                   (comum.js tem as peças usadas por mais de uma tela)
 js/app.js         rotas (#/pokedex, #/pokemon/nome, #/top...) e troca de telas
 testes/           testes automatizados (abra testes/index.html no navegador)
@@ -54,6 +56,21 @@ respostas falsas. Eles cobrem:
 |---|---|
 | Abrir o site | `GET /pokedex/champions` e `GET /type/{tipo}` para os 18 tipos (cada tipo lista os Pokémon que o têm, o que evita uma requisição por Pokémon na Pokédex) |
 | Abrir um Pokémon | `GET /pokemon-species/{nome}`, `GET /pokemon/{forma}` e `GET /move/{golpe}` para cada golpe (6 por vez). Os dados dos torneios vêm em segundo plano, do cache quando possível |
+| Abrir Meus Times | `GET /nature` e `GET /nature/{nome}` para as 25 naturezas (6 por vez) e `GET /item-category/{categoria}` para as 11 categorias de itens de batalha. Ficam no `sessionStorage` por 30 minutos |
+
+### Meus Times
+
+Os times ficam no `localStorage` (chave `championsvgcbr:times`) e são validados em `js/storage.js` antes de salvar:
+
+- **Pokémon:** só espécies da Pokédex do Champions (`GET /pokedex/champions`), de 1 a 6 por time.
+- **Item (opcional):** só itens das categorias de batalha da PokeAPI: `held-items`, `choice`, `bad-held-items`,
+  `type-enhancement`, `species-specific`, `mega-stones` e as berries de batalha (`medicine`, `in-a-pinch`,
+  `picky-healing`, `type-protection`, `other`).
+- **Natureza (opcional):** uma das 25 da PokeAPI, mostrada com o status que sobe e o que desce.
+- **Regras do VGC:** sem espécie repetida (Species Clause) e sem item repetido (Item Clause).
+
+Sem internet, os times salvos continuam aparecendo (e podem ser excluídos), mas criar e editar ficam desativados.
+Times salvos no formato antigo (Pokémon como texto livre) são convertidos ao abrir a tela.
 
 **Limitless** (`https://play.limitlesstcg.com/api`)
 
@@ -96,6 +113,8 @@ a % real de jogadores brasileiros nos torneios analisados. Organizadores novos p
 - Os nomes dos torneios seguem o padrão do Showdown (`indeedee-f`); `nomePokeAPI` em `js/api.js` converte para a PokeAPI.
 - Sprites: carregados direto do repositório PokeAPI/sprites (`sprites.front_default`), só para identificar o Pokémon.
   Nada é copiado para o projeto. Se a imagem não carregar, aparece um retrato com as cores dos tipos.
+- A PokeAPI não informa quais itens existem no Champions, então Meus Times aceita os itens de batalha de todas as
+  gerações (filtrados por categoria). Ela também não liga cada Mega Stone ao seu Pokémon, então essa combinação não é conferida.
 
 ## Créditos
 

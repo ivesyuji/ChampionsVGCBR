@@ -82,6 +82,12 @@
   const POKEAPI = "https://pokeapi.co/api/v2";
   const VERSION_GROUP = "champions";
   const TIPOS_IGNORADOS = ["unknown", "shadow", "stellar"];
+  // Categorias de item (GET /item-category) que fazem sentido segurar em uma batalha.
+  // "medicine", "in-a-pinch", "picky-healing", "type-protection" e "other" são as berries de batalha.
+  const CATEGORIAS_DE_ITEM = [
+    "held-items", "choice", "bad-held-items", "type-enhancement", "species-specific", "mega-stones",
+    "medicine", "in-a-pinch", "picky-healing", "type-protection", "other",
+  ];
   const emIngles = (lista, campo = "name") => (lista.find((x) => x.language.name === "en") || {})[campo];
 
   const PokeAPI = {
@@ -163,6 +169,34 @@
       };
     },
 
+    // GET /nature + GET /nature/{nome} para as 25 naturezas: status que sobe e que desce 10%
+    // (null nas 5 neutras). Guardado no sessionStorage, como a Limitless, para não repetir as 26 requisições.
+    naturezas() {
+      return comCache("pokeapi:naturezas", async () => {
+        const lista = await getJSON(`${POKEAPI}/nature?limit=100`);
+        const detalhes = await emLotes(lista.results, 6, (n) => getJSON(n.url));
+        return detalhes
+          .map((n) => ({
+            id: n.name,
+            nome: emIngles(n.names) || n.name,
+            sobe: n.increased_stat ? n.increased_stat.name : null,
+            desce: n.decreased_stat ? n.decreased_stat.name : null,
+          }))
+          .sort((a, b) => a.nome.localeCompare(b.nome));
+      });
+    },
+
+    // GET /item-category/{categoria} para as categorias de itens que um Pokémon segura em batalha.
+    // A PokeAPI não diz quais itens existem no Champions, então a categoria é o filtro: ficam de fora
+    // pokébolas, TMs, ingredientes, itens de história, Z-crystals etc.
+    itensDeBatalha() {
+      return comCache("pokeapi:itens", async () => {
+        const categorias = await Promise.all(CATEGORIAS_DE_ITEM.map((c) => getJSON(`${POKEAPI}/item-category/${c}`)));
+        return categorias
+          .flatMap((c) => c.items.map((i) => ({ id: i.name, categoria: c.name })))
+          .sort((a, b) => a.id.localeCompare(b.id));
+      });
+    },
   };
 
   // Nome exibido ("King's Rock", "U-turn") → nome usado nas URLs da PokeAPI ("kings-rock", "u-turn").

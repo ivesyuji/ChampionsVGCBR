@@ -380,6 +380,46 @@ a.chip:hover { border-color: var(--destaque); text-decoration: none; }
   padding: 10px 14px; font-size: .9rem;
 }
 
+.meus-times-msg:empty { display: none; }
+.aviso.erro ul { margin: 0; padding-left: 20px; color: var(--vermelho); }
+
+/* Vagas do formulário: sprite + Pokémon, item (com ícone) e natureza (com efeito) */
+.vagas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.vaga {
+  margin: 0; min-width: 0; display: flex; gap: 12px; align-items: center;
+  border: 1px solid var(--borda); border-radius: var(--raio); padding: 10px 12px; background: var(--superficie);
+}
+.vaga-foto { flex: none; }
+.retrato-vazio {
+  width: 56px; height: 56px; border-radius: 50%; border: 2px dashed var(--borda);
+  display: grid; place-items: center; color: var(--texto-2); font-weight: 700;
+}
+.vaga-campos { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.vaga input, .vaga select {
+  font: inherit; font-size: .9rem; color: inherit; background: var(--superficie);
+  border: 1px solid var(--borda); border-radius: 8px; padding: 6px 8px; width: 100%; min-width: 0;
+}
+.vaga input.invalido { border-color: var(--vermelho); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vermelho) 20%, transparent); }
+.vaga-item { display: flex; align-items: center; gap: 6px; }
+.vaga-item-icone:empty { display: none; }
+.icone-item { width: 24px; height: 24px; image-rendering: pixelated; flex: none; vertical-align: middle; }
+
+/* Membros de um time salvo */
+.time-membros {
+  list-style: none; margin: 4px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px;
+}
+.membro { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.membro a, .membro strong { font-weight: 600; font-size: .92rem; }
+.membro-detalhes { display: flex; flex-direction: column; font-size: .8rem; color: var(--texto-2); }
+.membro-item { display: inline-flex; align-items: center; gap: 2px; }
+.membro-item .icone-item { width: 20px; height: 20px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
 @media (max-width: 560px) {
   .time-salvo { grid-template-columns: 1fr; }
   .time-salvo .acoes { justify-content: flex-start; }

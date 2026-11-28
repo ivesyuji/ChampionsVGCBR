@@ -5,6 +5,7 @@ App.dados = (function () {
   const estadoInicial = () => ({
     dex: null,          // [{ numero, especie, pokemon, tipos }]
     tipos: null,        // { tabela, tiposDoPokemon, idDoPokemon }
+    catalogo: null,     // { especies, itens, naturezas } (Maps por id), para validar os times de "Meus Times"
     formaPadrao: {},    // espécie → forma padrão, para as espécies sem um Pokémon com o mesmo nome (ex.: indeedee → indeedee-male)
     meta: null,         // resultado de Analise.agregar
     torneios: null,     // [{ torneio, classificacao }]
@@ -54,6 +55,23 @@ App.dados = (function () {
       const pokemon = pokemonPadrao(d.especie);
       return { ...d, pokemon, tipos: tipos.tiposDoPokemon[pokemon] || [] };
     });
+  }
+
+  // Catálogo usado para validar os times salvos em "Meus Times": as espécies da Pokédex do Champions,
+  // os itens de batalha e as naturezas, tudo da PokeAPI. Carregado uma vez só.
+  let carregandoCatalogo = null;
+  async function carregarCatalogo() {
+    if (E.catalogo) return E.catalogo;
+    carregandoCatalogo ||= (async () => {
+      const [, itens, naturezas] = await Promise.all([carregarBase(), API.PokeAPI.itensDeBatalha(), API.PokeAPI.naturezas()]);
+      E.catalogo = {
+        especies: new Map(E.dex.map((d) => [d.especie, d])),
+        itens: new Map(itens.map((i) => [i.id, i])),
+        naturezas: new Map(naturezas.map((n) => [n.id, n])),
+      };
+      return E.catalogo;
+    })().finally(() => { carregandoCatalogo = null; });
+    return carregandoCatalogo;
   }
 
   // ------------------------------------------------------------------ Limitless
@@ -139,10 +157,11 @@ App.dados = (function () {
   function reiniciar() {
     Object.assign(E, estadoInicial());
     carregando = null;
+    carregandoCatalogo = null;
   }
 
   return {
     E, pokemonPadrao, tiposDe, spriteDe, tiposDoTorneio, spriteDoTorneio, especieDoTorneio,
-    carregarBase, carregarMeta, obterMeta, recalcularMeta, liberarNovaTentativa, mensagemErro, reiniciar,
+    carregarBase, carregarCatalogo, carregarMeta, obterMeta, recalcularMeta, liberarNovaTentativa, mensagemErro, reiniciar,
   };
 })();
