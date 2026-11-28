@@ -339,6 +339,52 @@ a.chip:hover { border-color: var(--destaque); text-decoration: none; }
 .aviso.erro { background: var(--superficie); border: 1px solid var(--vermelho); border-radius: var(--raio); padding: 16px 20px; }
 .aviso.erro p { color: var(--vermelho); margin-top: 0; }
 
+/* ---------- Meus Times (CRUD local) */
+.form-time { display: grid; gap: 12px; }
+.form-time label {
+  display: grid; gap: 4px; font-size: .88rem;
+  color: var(--texto-2); font-weight: 600;
+}
+.form-time input,
+.form-time textarea {
+  font: inherit; color: inherit; background: var(--superficie);
+  border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; width: 100%;
+  font-weight: 400;
+}
+.form-time textarea { min-height: 76px; resize: vertical; }
+.form-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.form-acoes .botao-secundario { margin-top: 0; }
+
+.lista-times { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.time-salvo {
+  background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
+  padding: 16px; box-shadow: var(--sombra);
+  display: grid; grid-template-columns: 1fr auto; gap: 12px 16px; align-items: start;
+}
+.time-salvo h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.time-salvo .notas { margin: 8px 0 0; color: var(--texto-2); font-size: .9rem; white-space: pre-wrap; }
+.time-salvo .meta { margin: 8px 0 0; color: var(--texto-2); font-size: .78rem; }
+.time-salvo .acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.time-salvo .acoes .botao-secundario,
+.time-salvo .acoes .botao-perigo { margin-top: 0; padding: 6px 12px; font-size: .85rem; }
+
+.botao-perigo {
+  font: inherit; font-weight: 600; background: none; color: var(--vermelho);
+  border: 1px solid var(--vermelho); border-radius: 8px; padding: 8px 14px; cursor: pointer;
+}
+.botao-perigo:hover { background: color-mix(in srgb, var(--vermelho) 10%, transparent); }
+
+.aviso.ok {
+  background: var(--superficie); border: 1px solid var(--borda);
+  border-left: 4px solid var(--verde-br); border-radius: 10px;
+  padding: 10px 14px; font-size: .9rem;
+}
+
+@media (max-width: 560px) {
+  .time-salvo { grid-template-columns: 1fr; }
+  .time-salvo .acoes { justify-content: flex-start; }
+}
+
 /* ---------- Telas pequenas */
 @media (max-width: 900px) {
   .meta-grade { grid-template-columns: 1fr; gap: 16px; }
