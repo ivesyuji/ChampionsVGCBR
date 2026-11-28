@@ -13,6 +13,7 @@ window.App = window.App || {};
     [/^#\/top$/, T.top, "top"],
     [/^#\/composicoes$/, T.composicoes, "composicoes"],
     [/^#\/sobre$/, T.sobre, "sobre"],
+    [/^#\/meus-times$/, T.meusTimes, "meustimes"],
   ];
 
   let renderAtual = 0;
@@ -39,3 +40,4 @@ window.App = window.App || {};
   window.addEventListener("hashchange", navegar);
   navegar();
 })();
+
