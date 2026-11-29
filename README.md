@@ -31,22 +31,11 @@ js/storage.js     CRUD dos times de "Meus Times" no localStorage e validação c
 js/telas/         uma tela por arquivo: pokedex, pokemon, top, composicoes, meustimes, sobre
                   (comum.js tem as peças usadas por mais de uma tela)
 js/app.js         rotas (#/pokedex, #/pokemon/nome, #/top...) e troca de telas
-testes/           testes automatizados (abra testes/index.html no navegador)
 ```
 
 Os arquivos compartilham um objeto global `App` (`App.ui`, `App.dados`, `App.telas`...) e são carregados em ordem
 pelo `index.html`. Não são módulos ES (`import`/`export`) porque o navegador bloqueia módulos em páginas abertas
 direto do arquivo (`file://`), e o site precisa funcionar assim.
-
-## Testes
-
-Abra `testes/index.html` no navegador. Os testes rodam sem internet: a PokeAPI e a Limitless são substituídas por
-respostas falsas. Eles cobrem:
-
-- `analise.js`: uso dentro do corte, taxa de vitória com todos os jogadores, empate valendo meia, duplas e campeões.
-- `api.js`: conversão de nomes dos torneios para a PokeAPI e endereços de sprites.
-- `dados.js`: forma padrão vinda da PokeAPI (ex.: Palafin Zero, não Hero), organizador que falha sem derrubar os
-  outros, e dados parciais quando a Limitless atinge o limite (com nova tentativa depois da espera).
 
 ## Requisições
 
@@ -79,8 +68,6 @@ Times salvos no formato antigo (Pokémon como texto livre) são convertidos ao a
 | Abrir Top 10 ou Composições | `GET /tournaments?game=VGC&format=M-C&organizerId={id}` para cada organizador brasileiro, depois `GET /tournaments/{id}/standings` para cada torneio (vem o time completo de cada jogador) |
 
 As respostas ficam em memória enquanto a aba está aberta, para não repetir requisições.
-
-Todas essas rotas estão em [`docs/ChampionsVGCBR.postman_collection.json`](docs/ChampionsVGCBR.postman_collection.json). Para testar, importe o arquivo no Postman, Insomnia ou Bruno (Import → arquivo); os valores de exemplo ficam nas variáveis da collection.
 
 ### Limite da Limitless
 
